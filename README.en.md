@@ -58,7 +58,7 @@ Mobile app — the bot never does it for you.
 
 ## Quick start (Windows)
 
-1. Download **`DupeDealer.exe`** from the [Releases tab](../../releases/latest).
+1. Download **`DupeDealer-vX.Y.Z.exe`** from the [Releases tab](../../releases/latest).
 2. Run it. The file is not signed, so SmartScreen may warn you —
    "More info" → "Run anyway".
 3. **Log in (app push)** or **Log in (QR)** and approve the login on your phone.

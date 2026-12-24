@@ -66,7 +66,7 @@ bot nigdy nie robi tego za Ciebie.
 
 ## Szybki start (Windows)
 
-1. Pobierz **`DupeDealer.exe`** z [zakładki Releases](../../releases/latest).
+1. Pobierz **`DupeDealer-vX.Y.Z.exe`** z [zakładki Releases](../../releases/latest).
 2. Uruchom. Plik nie jest podpisany, więc SmartScreen może ostrzec —
    „Więcej informacji" → „Uruchom mimo to".
 3. **Zaloguj (push w apce)** lub **Zaloguj (QR)** i zatwierdź logowanie w telefonie.

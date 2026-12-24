@@ -394,6 +394,23 @@ def selftest():
     assert parse_multisell(html, ['A', 'X']) == {}, "inny zestaw nazw = odmowa mapowania"
     assert parse_multisell('', ['A']) == {}
 
+    # logowanie QR: kod zmieniony przez Steam w trakcie czekania musi trafić na ekran
+    A = steam_auth.A
+    replies = [A.CAuthentication_PollAuthSessionStatus_Response(new_client_id=2, new_challenge_url='nowy'),
+               A.CAuthentication_PollAuthSessionStatus_Response(refresh_token='token')]
+    start = A.CAuthentication_BeginAuthSessionViaQR_Response(client_id=1, interval=2)
+    asked, urls, real_call = [], [], steam_auth._call
+
+    def fake_call(method, msg):
+        asked.append(msg.client_id)
+        return replies.pop(0).SerializeToString()
+    steam_auth._call = fake_call
+    try:
+        assert steam_auth.poll_until_approved(start, on_new_url=urls.append) == 'token'
+    finally:
+        steam_auth._call = real_call
+    assert urls == ['nowy'] and asked == [1, 2], (urls, asked)
+
     # kasowanie danych: usuwa wskazane pliki, nie wywraca się na brakujących
     with tempfile.TemporaryDirectory() as d:
         keep = os.path.join(d, 'nie-nasz.txt')

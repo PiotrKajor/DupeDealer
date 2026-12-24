@@ -117,9 +117,10 @@ def begin_qr():
     return resp
 
 
-def poll_until_approved(resp, timeout=POLL_TIMEOUT, should_cancel=None):
+def poll_until_approved(resp, timeout=POLL_TIMEOUT, should_cancel=None, on_new_url=None):
     """Odpytuje status sesji aż user zatwierdzi w apce. `should_cancel()` (opcjonalny,
-    dla GUI) pozwala przerwać czekanie — sprawdzany co pół sekundy."""
+    dla GUI) pozwala przerwać czekanie — sprawdzany co pół sekundy. `on_new_url(url)`
+    dostaje świeży kod QR: Steam zmienia go co ~22 s, a poprzedni przestaje działać."""
     client_id, request_id = resp.client_id, resp.request_id
     interval = max(2, int(resp.interval or 5))
     deadline = time.time() + timeout
@@ -136,6 +137,8 @@ def poll_until_approved(resp, timeout=POLL_TIMEOUT, should_cancel=None):
         pres.ParseFromString(_call("PollAuthSessionStatus", pr))
         if pres.new_client_id:
             client_id = pres.new_client_id
+        if pres.new_challenge_url and on_new_url:
+            on_new_url(pres.new_challenge_url)
         if pres.refresh_token:
             return pres.refresh_token
     raise TimeoutError("QR-login: brak zatwierdzenia w apce Steam w limicie czasu")
@@ -146,7 +149,7 @@ def qr_login():
     _tg("🔐 Bot kart Steam prosi o logowanie.\n\nOtwórz ten link na telefonie z apką "
         "Steam i zatwierdź logowanie (masz ~3 min):\n" + resp.challenge_url)
     print("Link QR (wysłany też na Telegram):", resp.challenge_url)
-    rt = poll_until_approved(resp)
+    rt = poll_until_approved(resp, on_new_url=lambda url: print("Steam zmienił kod, nowy link QR:", url))
     _save_token(rt)
     _tg("✅ Bot kart Steam: zalogowano, token zapisany (ważny wiele miesięcy).")
     print("Zalogowano, token zapisany do", TOKEN_FILE)

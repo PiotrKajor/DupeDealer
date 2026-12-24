@@ -79,7 +79,7 @@ jobs:
           fi
           if [ -z "$TAG" ]; then echo "brak wersji release"; exit 1; fi
           cat > notes.md <<'EOF'
-          `DupeDealer.exe` — aplikacja okienkowa do wystawiania duplikatów
+          DupeDealer — aplikacja okienkowa do wystawiania duplikatów
           kart/przedmiotów Steam na rynku (zawsze zostaje 1 sztuka każdego rodzaju).
 
           - pojedynczy plik, bez konsoli (PyInstaller onefile, Windows 64-bit),
@@ -95,6 +95,7 @@ jobs:
           for old in v1.0.0 v1.0.1 "$TAG"; do
             gh release delete "$old" --cleanup-tag --yes 2>/dev/null || true
           done
-          gh release create "$TAG" "${TARGET[@]}" dist/DupeDealer.exe \
+          mv dist/DupeDealer.exe "dist/DupeDealer-$TAG.exe"   # wersja w nazwie pobieranego pliku
+          gh release create "$TAG" "${TARGET[@]}" "dist/DupeDealer-$TAG.exe" \
             --title "DupeDealer $TAG" \
             --notes-file notes.md

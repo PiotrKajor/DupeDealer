@@ -131,7 +131,8 @@ class AuthWorker(QThread):
                 resp = steam_auth.begin_qr()
                 self.qr_ready.emit(resp.challenge_url)
                 self.status.emit("Zeskanuj kod QR w apce Steam Mobile (masz ~3 min)…")
-                rt = steam_auth.poll_until_approved(resp, should_cancel=lambda: self._cancel)
+                rt = steam_auth.poll_until_approved(resp, should_cancel=lambda: self._cancel,
+                                                    on_new_url=self.qr_ready.emit)
                 steam_auth._save_token(rt)
                 ck = steam_auth.web_cookies(rt)
             persona, avatar = self._profile(ck)
@@ -428,7 +429,8 @@ class QrDialog(QDialog):
         self.qr_label.setStyleSheet("background: white; border-radius: 12px;")
         lay.addWidget(self.qr_label)
         hint = QLabel("Apka Steam Mobile → Steam Guard → „Zeskanuj kod QR”.\n"
-                      "Nie otwieraj linku ręcznie — trzeba go ZESKANOWAĆ.")
+                      "Nie otwieraj linku ręcznie — trzeba go ZESKANOWAĆ.\n"
+                      "Kod sam się odświeża, masz ok. 3 minuty.")
         hint.setObjectName("HintLabel")
         hint.setAlignment(Qt.AlignCenter)
         lay.addWidget(hint)
